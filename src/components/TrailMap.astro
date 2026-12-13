@@ -1,0 +1,82 @@
+---
+// Hand-drawn trail map for the hero. Each featured project is a marker on the trail.
+// Marker positions are points on the trail path below (in the 520×440 viewBox);
+// if you feature a 4th project, add a 4th point that sits on the path.
+interface Props {
+  markers: { href: string; title: string }[];
+}
+const { markers } = Astro.props;
+const POINTS = [
+  { x: 200, y: 250, label: 'below' },
+  { x: 360, y: 220, label: 'below' },
+  { x: 470, y: 70, label: 'left' },
+  { x: 120, y: 330, label: 'right' },
+];
+const trail = 'M60 390C140 350 120 262 200 250S320 300 360 220 420 100 470 70';
+---
+<figure class="map-figure">
+  <div class="map">
+    <svg viewBox="0 0 520 440" aria-hidden="true">
+      <g fill="none" stroke="var(--contour)" stroke-width="1">
+        <path d="M210 230c10-70 120-90 170-50s30 120-40 130-140-20-130-80z" />
+        <path d="M180 232c8-100 160-130 230-70s40 160-60 175-185-25-170-105z" />
+        <path d="M150 238c5-130 200-170 290-90s50 200-80 220-225-30-210-130z" />
+        <path d="M118 246c2-160 240-215 350-110s60 240-100 265-270-35-250-155z" />
+        <path d="M-20 120c80-40 160 10 220-30s120-90 200-60" />
+        <path d="M-20 160c90-40 150 20 200-10" />
+        <path d="M300 440c20-50 90-60 140-40s60-10 100-30" />
+        <path d="M250 330c25-35 90-20 120-35" />
+      </g>
+      <path d="M0 300c60 10 90 60 160 50s110 40 190 70" fill="none" stroke="#7E8F84" stroke-width="1.2" stroke-dasharray="2 5" />
+      <path class="trail" d={trail} fill="none" stroke="var(--trail)" stroke-width="3" stroke-linecap="round" pathLength="1" />
+      <path d={trail} fill="none" stroke="var(--paper)" stroke-width="1" stroke-dasharray="3 9" />
+      <path d="M44 398l16-26 16 26z" fill="var(--ink)" />
+      <g font-family="JetBrains Mono, monospace" font-size="11" fill="var(--ink-soft)">
+        <text x="20" y="28" letter-spacing="1">TRAIL MAP · FEATURED PROJECTS</text>
+        <text x="78" y="414">TRAILHEAD</text>
+        <path d="M470 380v-14M465 371l5-7 5 7" stroke="var(--ink-soft)" fill="none" stroke-width="1.2" />
+        <text x="466" y="394">N</text>
+      </g>
+    </svg>
+    {markers.slice(0, POINTS.length).map((m, i) => {
+      const p = POINTS[i];
+      return (
+        <a
+          class={`marker marker-${p.label}`}
+          href={m.href}
+          style={`left:${(p.x / 520) * 100}%;top:${(p.y / 440) * 100}%`}
+        >
+          <span class="dot">{String(i + 1).padStart(2, '0')}</span>
+          <span class="tag">{m.title}</span>
+        </a>
+      );
+    })}
+  </div>
+  <figcaption class="mono">Each marker opens that project's field notes.</figcaption>
+</figure>
+
+<style>
+  .map-figure { margin: 0; display: flex; flex-direction: column; gap: 12px; }
+  .map { position: relative; aspect-ratio: 520 / 440; background: var(--paper-deep); border: var(--line); border-radius: var(--radius); overflow: hidden; }
+  svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .trail { stroke-dasharray: 1; stroke-dashoffset: 0; }
+  @media (prefers-reduced-motion: no-preference) {
+    .trail { animation: draw 2.2s ease-out both; }
+    .marker { animation: pop .4s ease-out both; }
+    .marker:nth-of-type(1) { animation-delay: .9s; }
+    .marker:nth-of-type(2) { animation-delay: 1.4s; }
+    .marker:nth-of-type(3) { animation-delay: 1.9s; }
+    .marker:nth-of-type(4) { animation-delay: 2.1s; }
+  }
+  @keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  @keyframes pop { from { opacity: 0; transform: var(--t) scale(.6); } to { opacity: 1; transform: var(--t) scale(1); } }
+
+  .marker { --t: translate(-22px, -22px); position: absolute; transform: var(--t); display: flex; gap: 8px; align-items: center; text-decoration: none; }
+  .marker-below { flex-direction: column; align-items: flex-start; gap: 6px; }
+  .marker-left { --t: translate(calc(-100% + 22px), -22px); flex-direction: row-reverse; }
+  .dot { width: 44px; height: 44px; border-radius: 50%; background: var(--ink); color: var(--paper); display: grid; place-items: center; font-family: var(--mono); font-size: 13px; transition: background-color .15s; }
+  .tag { background: var(--paper); padding: 4px 8px; border-radius: 4px; font-size: 14px; font-weight: 600; white-space: nowrap; }
+  .marker:hover .dot, .marker:focus-visible .dot { background: var(--trail); }
+  .marker:hover .tag { text-decoration: underline; }
+  @media (max-width: 520px) { .tag { font-size: 12px; } .dot { width: 36px; height: 36px; } .marker { --t: translate(-18px, -18px); } .marker-left { --t: translate(calc(-100% + 18px), -18px); } }
+</style>

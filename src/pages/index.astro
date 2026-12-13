@@ -1,0 +1,72 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import TrailMap from '../components/TrailMap.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import { SITE, HAS_RESUME } from '../site';
+
+const projects = (await getCollection('projects', ({ data }) => !data.draft)).sort((a, b) => a.data.order - b.data.order);
+const markers = projects.map((p) => ({ href: `/projects/${p.id}/`, title: p.data.title }));
+---
+<Base>
+  <section class="wrap hero">
+    <div class="intro">
+      <p class="eyebrow">Field notes · Kamloops, BC</p>
+      <h1>Luke Walsh</h1>
+      <p class="lede">Computing Science + Business Administration student at Thompson Rivers University.</p>
+      <p class="status"><span class="blip" aria-hidden="true"></span>Open to co-op and internship roles from Summer 2027</p>
+      <div class="ctas">
+        {HAS_RESUME && <a class="btn btn-solid" href={SITE.resume}>View résumé</a>}
+        <a class={HAS_RESUME ? 'btn' : 'btn btn-solid'} href={`mailto:${SITE.email}`}>Email me</a>
+        <a class="btn" href="#projects">See projects</a>
+      </div>
+      <p class="mono socials"><a href={SITE.github}>github/WalshCodes</a><a href={SITE.linkedin}>linkedin/luke-walsh</a></p>
+    </div>
+    <TrailMap markers={markers} />
+  </section>
+
+  <section id="projects" class="band">
+    <div class="wrap stack">
+      <div class="section-head">
+        <h2>Featured trails</h2>
+        <a class="mono" href={`${SITE.github}?tab=repositories`}>All repositories →</a>
+      </div>
+      <div class="grid">
+        {projects.map((project, i) => <ProjectCard project={project} index={i} />)}
+      </div>
+    </div>
+  </section>
+
+  <section id="about" class="band">
+    <div class="wrap about">
+      <h2>About</h2>
+      <div class="about-body">
+        <p>I'm working toward a Bachelor of Computing Science and a Bachelor of Business Administration at Thompson Rivers University, graduating in 2029. I like building software that real people rely on, and the business side helps me figure out what's worth building.</p>
+        <p>Off the keyboard, I worked on the facilities crew at BC Wildlife Park: grounds, irrigation and general maintenance. That's where this site's trail-map look comes from.</p>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero { display: flex; flex-wrap: wrap; gap: 56px; align-items: center; padding-block: 40px 80px; }
+  .hero > * { flex: 1 1 420px; min-width: 0; }
+  .hero > :global(figure) { flex-basis: 480px; }
+  .intro { display: flex; flex-direction: column; gap: 22px; }
+  h1 { font-size: clamp(48px, 7vw, 72px); line-height: 1; letter-spacing: -0.02em; }
+  .lede { font-size: 21px; line-height: 1.5; max-width: 32ch; }
+  .status { display: flex; gap: 10px; align-items: center; font-size: 15px; font-weight: 500; }
+  .blip { width: 10px; height: 10px; border-radius: 50%; background: var(--trail); flex: none; }
+  .ctas { display: flex; flex-wrap: wrap; gap: 12px; padding-top: 6px; }
+  .socials { display: flex; flex-wrap: wrap; gap: 8px 20px; }
+
+  .band { border-top: var(--line); }
+  .stack { display: flex; flex-direction: column; gap: 36px; padding-block: 64px 72px; }
+  .section-head { display: flex; flex-wrap: wrap; gap: 12px; align-items: baseline; justify-content: space-between; }
+  h2 { font-size: 40px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 24px; }
+
+  .about { display: flex; flex-wrap: wrap; gap: 24px 48px; padding-block: 64px 72px; }
+  .about h2 { flex: 0 1 240px; }
+  .about-body { flex: 1 1 480px; min-width: 0; display: flex; flex-direction: column; gap: 16px; font-size: 18px; max-width: 62ch; }
+</style>

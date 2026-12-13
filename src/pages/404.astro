@@ -1,0 +1,17 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="Off the trail">
+  <section class="wrap lost">
+    <p class="eyebrow">404 · Off the trail</p>
+    <h1>This path isn't on the map.</h1>
+    <p>The page you're after doesn't exist, or it moved. Head back to the trailhead.</p>
+    <div><a class="btn btn-solid" href="/">Back to the trailhead</a></div>
+  </section>
+</Base>
+
+<style>
+  .lost { display: flex; flex-direction: column; gap: 20px; padding-block: 72px 120px; max-width: 720px; }
+  h1 { font-size: clamp(40px, 6vw, 60px); }
+  p { font-size: 18px; }
+</style>

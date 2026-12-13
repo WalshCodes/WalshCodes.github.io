@@ -1,0 +1,76 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+
+export async function getStaticPaths() {
+  const projects = (await getCollection('projects', ({ data }) => !data.draft)).sort((a, b) => a.data.order - b.data.order);
+  return projects.map((project, i) => ({
+    params: { slug: project.id },
+    props: { project, index: i, next: projects[(i + 1) % projects.length] },
+  }));
+}
+
+const { project, index, next } = Astro.props;
+const { title, kind, summary, role, stack, when, links } = project.data;
+const { Content } = await render(project);
+const marker = String(index + 1).padStart(2, '0');
+---
+<Base title={`${title} — field notes`} description={summary}>
+  <article class="wrap notes">
+    <a class="back mono" href="/#projects">← All projects</a>
+    <header class="head">
+      <p class="eyebrow">Field notes · Marker {marker} · {kind}</p>
+      <h1 style={`view-transition-name: title-${project.id}`}>{title}</h1>
+      <p class="summary">{summary}</p>
+      {links.length > 0 && (
+        <div class="links">
+          {links.map((l, i) => <a class={i === 0 ? 'btn btn-solid' : 'btn'} href={l.href}>{l.label}</a>)}
+        </div>
+      )}
+    </header>
+
+    <dl class="facts">
+      <div><dt>My role</dt><dd>{role}</dd></div>
+      <div><dt>Stack</dt><dd>{stack.join(', ')}</dd></div>
+      <div><dt>When</dt><dd>{when}</dd></div>
+    </dl>
+
+    <div class="prose">
+      <Content />
+    </div>
+
+    <nav class="next" aria-label="Next project">
+      <span class="mono">Next on the trail</span>
+      <a href={`/projects/${next.id}/`}>{next.data.title} →</a>
+    </nav>
+  </article>
+</Base>
+
+<style>
+  .notes { padding-block: 24px 88px; max-width: 860px; }
+  .back { display: inline-block; margin-bottom: 32px; }
+  .head { display: flex; flex-direction: column; gap: 18px; padding-bottom: 36px; }
+  h1 { font-size: clamp(44px, 7vw, 64px); }
+  .summary { font-size: 21px; line-height: 1.5; max-width: 40ch; }
+  .links { display: flex; flex-wrap: wrap; gap: 12px; padding-top: 6px; }
+
+  .facts { margin: 0 0 48px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); border-block: var(--line); }
+  .facts div { padding: 18px 20px 18px 0; }
+  .facts dt { font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-soft); margin-bottom: 4px; }
+  .facts dd { margin: 0; font-size: 16px; }
+
+  .prose { font-size: 18px; line-height: 1.7; }
+  .prose :global(h2) { font-size: 30px; margin: 48px 0 14px; }
+  .prose :global(h2:first-child) { margin-top: 0; }
+  .prose :global(p), .prose :global(ul), .prose :global(ol) { margin: 0 0 18px; max-width: 68ch; }
+  .prose :global(li) { margin-bottom: 8px; }
+  .prose :global(code) { font-family: var(--mono); font-size: .88em; background: var(--paper-deep); padding: 2px 6px; border-radius: 4px; }
+  .prose :global(pre) { background: var(--ink); color: var(--paper); padding: 20px; border-radius: var(--radius); overflow-x: auto; font-size: 14px; line-height: 1.5; }
+  .prose :global(pre code) { background: none; padding: 0; color: inherit; }
+  .prose :global(blockquote) { margin: 0 0 18px; padding: 4px 0 4px 20px; border-left: 3px solid var(--trail); color: var(--ink-soft); }
+  .prose :global(img) { max-width: 100%; height: auto; border: var(--line); border-radius: var(--radius); }
+
+  .next { margin-top: 64px; padding-top: 28px; border-top: var(--line); display: flex; flex-direction: column; gap: 6px; }
+  .next a { font-family: var(--serif); font-size: 28px; font-weight: 600; text-decoration: none; }
+  .next a:hover { text-decoration: underline; }
+</style>

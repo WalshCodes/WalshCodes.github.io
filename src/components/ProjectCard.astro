@@ -1,0 +1,34 @@
+---
+import type { CollectionEntry } from 'astro:content';
+interface Props {
+  project: CollectionEntry<'projects'>;
+  index: number;
+}
+const { project, index } = Astro.props;
+const { title, kind, summary, stack, links } = project.data;
+const href = `/projects/${project.id}/`;
+const marker = String(index + 1).padStart(2, '0');
+---
+<article class="card">
+  <div class="meta mono"><span>Marker {marker}</span><span>{kind}</span></div>
+  <h3 style={`view-transition-name: title-${project.id}`}><a href={href}>{title}</a></h3>
+  <p class="summary">{summary}</p>
+  <p class="mono">{stack.join(' · ')}</p>
+  <div class="actions">
+    <a href={href}>Field notes →</a>
+    {links.map((l) => <a href={l.href}>{l.label}</a>)}
+  </div>
+</article>
+
+<style>
+  .card { background: var(--card); border: var(--line); border-radius: var(--radius); padding: 28px; display: flex; flex-direction: column; gap: 14px; position: relative; transition: transform .2s ease, box-shadow .2s ease; }
+  @media (prefers-reduced-motion: no-preference) {
+    .card:hover { transform: translateY(-3px); box-shadow: 0 6px 0 var(--ink); }
+  }
+  .meta { display: flex; justify-content: space-between; text-transform: uppercase; font-size: 12px; }
+  h3 { font-size: 28px; }
+  h3 a { text-decoration: none; }
+  h3 a:hover { text-decoration: underline; }
+  .summary { font-size: 16px; line-height: 1.55; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: auto; padding-top: 6px; font-weight: 600; font-size: 15px; }
+</style>
