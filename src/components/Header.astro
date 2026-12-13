@@ -1,0 +1,27 @@
+---
+import { SITE, HAS_RESUME } from '../site';
+---
+<header class="wrap site-header">
+  <a href="/" class="brand">
+    <span class="badge" aria-hidden="true">LW</span>
+    <span class="brand-name">{SITE.name}</span>
+  </a>
+  <nav aria-label="Main">
+    <a href="/#projects">Projects</a>
+    <a href="/#about">About</a>
+    <a href="/#contact">Contact</a>
+    {HAS_RESUME && <a class="pill" href={SITE.resume}>Résumé (PDF)</a>}
+  </nav>
+</header>
+
+<style>
+  .site-header { display: flex; flex-wrap: wrap; gap: 16px 28px; align-items: center; justify-content: space-between; padding-block: 28px; }
+  .brand { display: flex; gap: 12px; align-items: center; text-decoration: none; }
+  .badge { width: 36px; height: 36px; border: var(--line); border-radius: 50%; display: grid; place-items: center; font-family: var(--mono); font-size: 13px; font-weight: 500; }
+  .brand-name { font-family: var(--serif); font-size: 20px; font-weight: 600; }
+  nav { display: flex; flex-wrap: wrap; gap: 8px 28px; align-items: center; font-size: 15px; font-weight: 500; }
+  nav a { text-decoration: none; padding-block: 6px; }
+  nav a:hover { text-decoration: underline; }
+  .pill { padding: 8px 14px; border: var(--line); border-radius: 999px; }
+  .pill:hover { background: var(--ink); color: var(--paper); text-decoration: none; }
+</style>

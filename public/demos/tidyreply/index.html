@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TidyReply demo · Oakline Auto Detail (fictional)</title>
+<meta name="description" content="Try TidyReply with made-up reviews for a fictional business. Drafts here are pre-written; the real app writes them with AI.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&display=swap" rel="stylesheet">
+<style>
+:root,:root[data-theme="light"]{
+  --bg:#F1F5EF;--surface:#FFFFFF;--side:#E6EEE3;--nav-active:#FFFFFF;--field:#F1F5EF;--selected:#EAF3E8;--border:#D7E2D3;
+  --text:#1E2B1F;--muted:#4A5A49;--primary:#2F6B3F;--on-primary:#FFFFFF;--star:#E39B2D;--star-empty:#CBD5C8;
+  --urgent-fg:#A8401A;--urgent-bg:#FCEEE6;--draft-fg:#2F5E8C;--draft-bg:#EAF1F8;--posted-fg:#2F6B3F;--posted-bg:#E6F2E3;
+  --note-bg:#FFF6DD;--note-fg:#5C4300;--note-border:#E9D48E;
+  color-scheme:light}
+:root[data-theme="dark"]{
+  --bg:#101813;--surface:#17221B;--side:#131D17;--nav-active:#22362A;--field:#101813;--selected:#1F3226;--border:#2B3B30;
+  --text:#E6EEE4;--muted:#A8B8A6;--primary:#7CC08F;--on-primary:#0E1A12;--star:#F0B04A;--star-empty:#3A4A3F;
+  --urgent-fg:#F4A27F;--urgent-bg:#3A2117;--draft-fg:#9CC3EA;--draft-bg:#1A2A3A;--posted-fg:#8FD0A0;--posted-bg:#1C3324;
+  --note-bg:#2E2712;--note-fg:#F2DC9B;--note-border:#5A4B1E;
+  color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Nunito Sans",system-ui,sans-serif;font-size:15px;line-height:1.5}
+h1,h2,h3{font-family:Nunito,system-ui,sans-serif;margin:0}
+button,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--primary);outline-offset:2px;border-radius:8px}
+.demo-note{background:var(--note-bg);color:var(--note-fg);border-bottom:1px solid var(--note-border);padding:10px 20px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;font-size:14px}
+.demo-note strong{font-weight:700}
+.demo-note a{color:inherit}
+.linkish{background:none;border:0;padding:4px 0;text-decoration:underline;cursor:pointer;font-weight:700}
+.app{display:flex;flex-wrap:wrap;min-height:calc(100vh - 44px)}
+.side{flex:1 1 200px;max-width:100%;background:var(--side);border-right:1px solid var(--border);padding:24px 16px;display:flex;flex-direction:column;gap:4px}
+.logo{display:flex;gap:10px;align-items:center;padding:0 8px 18px;font-family:Nunito,sans-serif;font-weight:800;font-size:18px}
+.logo span{width:32px;height:32px;border-radius:10px;background:var(--primary);color:var(--on-primary);display:grid;place-items:center;font-size:16px}
+.biz{font-size:13px;color:var(--muted);padding:0 8px 14px}
+.nav{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 12px;border-radius:12px;border:0;background:transparent;color:var(--muted);font-weight:600;cursor:pointer;width:100%;text-align:left}
+.nav[aria-current="page"]{background:var(--nav-active);color:var(--text);font-weight:700}
+.badge{margin-left:auto;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:var(--urgent-fg);color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center}
+:root[data-theme="dark"] .badge{color:#1a0d07}
+.appearance{margin-top:auto;padding:16px 8px 0;display:flex;flex-direction:column;gap:6px}
+.appearance .lbl{font-size:12px;color:var(--muted);font-weight:700}
+.seg{display:flex;gap:4px;background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:4px}
+.seg button{flex:1;min-height:40px;border:0;border-radius:999px;background:transparent;color:var(--muted);font-weight:700;font-size:13px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--primary);color:var(--on-primary)}
+.main{flex:999 1 560px;min-width:0;padding:28px clamp(16px,3vw,36px);display:flex;flex-direction:column;gap:20px}
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.top h1{font-size:28px;font-weight:800}
+.tiles{display:flex;flex-wrap:wrap;gap:14px}
+.tile{flex:1 1 200px;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:18px 20px;display:flex;flex-direction:column;gap:4px}
+.tile .l{font-size:13px;color:var(--muted)}.tile .v{font-family:Nunito,sans-serif;font-weight:800;font-size:30px;line-height:1.1}
+.tile .s{font-size:13px;color:var(--muted)}
+.urgent{color:var(--urgent-fg)}
+.filters{display:flex;flex-wrap:wrap;gap:8px}
+.filters button{min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--border);background:var(--surface);font-weight:700;cursor:pointer}
+.filters button[aria-pressed="true"]{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
+.split{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start}
+.list{flex:1 1 340px;min-width:0;display:flex;flex-direction:column;gap:10px;margin:0;padding:0;list-style:none}
+.rv{width:100%;text-align:left;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:6px;cursor:pointer}
+.rv[aria-current="true"]{background:var(--selected);border-color:var(--primary);box-shadow:0 0 0 1px var(--primary)}
+.rv-top{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.who{font-weight:700}.when{font-size:13px;color:var(--muted);margin-left:auto}
+.rv p{margin:0;color:var(--text);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.stars{color:var(--star);letter-spacing:1px;font-size:14px}.stars .e{color:var(--star-empty)}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:2px 10px;border-radius:999px}
+.chip::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.chip.need{color:var(--urgent-fg);background:var(--urgent-bg)}.chip.draft{color:var(--draft-fg);background:var(--draft-bg)}.chip.posted{color:var(--posted-fg);background:var(--posted-bg)}
+.panel{flex:1.2 1 380px;min-width:0;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:14px;position:sticky;top:16px}
+.panel h2{font-size:20px;font-weight:800}
+.quote{margin:0;padding:12px 14px;background:var(--field);border-radius:12px;white-space:pre-line}
+label.f{font-weight:700;font-size:14px}
+textarea{width:100%;min-height:150px;resize:vertical;background:var(--field);border:1px solid var(--border);border-radius:12px;padding:12px;line-height:1.55}
+.ai-note{font-size:13px;color:var(--muted);display:flex;gap:8px;align-items:flex-start}
+.ai-note b{color:var(--text)}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.btn{min-height:44px;padding:0 18px;border-radius:12px;border:1px solid var(--border);background:var(--surface);font-weight:700;cursor:pointer}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.primary{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
+.confirm{border:1px solid var(--primary);background:var(--selected);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.posted-reply{border-left:3px solid var(--posted-fg);padding-left:12px;white-space:pre-line}
+.muted{color:var(--muted);font-size:13px}
+.rules{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:14px;max-width:760px}
+.rules ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (max-width:700px){.side{border-right:0;border-bottom:1px solid var(--border)}.appearance{margin-top:8px}.panel{position:static}}
+</style>
+</head>
+<body>
+<div class="demo-note" role="note">
+  <span><strong>Demo with made-up data.</strong> Oakline Auto Detail is fictional. In the real app, reply drafts are written by AI from each business's rules; here they're pre-written so the demo is free and instant. Nothing is sent to Google.</span>
+  <span><button class="linkish" id="reset" type="button">Reset demo</button> · <a href="/projects/tidyreply/">About this project</a></span>
+</div>
+<div class="app">
+  <aside class="side" aria-label="TidyReply">
+    <div class="logo"><span aria-hidden="true">T</span>TidyReply</div>
+    <div class="biz">Oakline Auto Detail (fictional)</div>
+    <button class="nav" type="button" data-view="reviews" aria-current="page">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      Reviews <span class="badge" id="badge" aria-label="reviews waiting">0</span>
+    </button>
+    <button class="nav" type="button" data-view="rules">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      Reply rules
+    </button>
+    <div class="appearance">
+      <span class="lbl" id="appearance-label">Appearance</span>
+      <div class="seg" role="group" aria-labelledby="appearance-label">
+        <button type="button" data-theme-set="light" aria-pressed="true">Light</button>
+        <button type="button" data-theme-set="dark" aria-pressed="false">Dark</button>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main" id="view-reviews">
+    <div class="top"><h1>Reviews</h1><span class="muted">Synced from Google · demo data</span></div>
+    <div class="tiles">
+      <div class="tile"><span class="l">Average rating</span><span class="v" id="avg">–</span><span class="s stars" id="avg-stars"></span></div>
+      <div class="tile"><span class="l">Waiting for a reply</span><span class="v urgent" id="waiting">0</span><span class="s">Oldest first is a good habit</span></div>
+      <div class="tile"><span class="l">Replied this month</span><span class="v" id="replied">0</span><span class="s">Every reply approved by a person</span></div>
+    </div>
+    <div class="filters" role="group" aria-label="Filter reviews">
+      <button type="button" data-filter="all" aria-pressed="true">All</button>
+      <button type="button" data-filter="need" aria-pressed="false">Needs reply</button>
+      <button type="button" data-filter="draft" aria-pressed="false">Draft saved</button>
+      <button type="button" data-filter="posted" aria-pressed="false">Posted</button>
+    </div>
+    <div class="split">
+      <ul class="list" id="list" aria-label="Reviews"></ul>
+      <section class="panel" id="panel" aria-live="polite"></section>
+    </div>
+  </main>
+
+  <main class="main" id="view-rules" hidden>
+    <div class="top"><h1>Reply rules</h1></div>
+    <div class="rules">
+      <p>Every draft is written with these rules. In the real app the AI receives them with each review, and the database blocks anyone from editing the locked ones.</p>
+      <h2>Locked for every business</h2>
+      <ul>
+        <li>Never include private or invented details beyond what's in the review.</li>
+        <li>Never offer anything in exchange for changing or removing a review.</li>
+      </ul>
+      <h2>Baseline (each business can edit these)</h2>
+      <ul>
+        <li>Never admit legal fault or liability.</li>
+        <li>Never offer refunds, discounts or compensation.</li>
+        <li>Never ask the reviewer to change or remove their review.</li>
+        <li>Never argue with or contradict the reviewer's account.</li>
+        <li>For 1–3★ reviews, invite the reviewer to contact the business directly.</li>
+      </ul>
+      <p class="muted">Software can't reliably catch every invented detail, so a person approving each reply stays the real safeguard.</p>
+    </div>
+  </main>
+</div>
+
+<script>
+(() => {
+  const REVIEWS = [
+    { id: 'r1', who: 'Dana K.', stars: 1, days: 1, text: "Paid for the full interior package and there was still dog hair in the back seat when I picked it up. Pretty disappointing for the price.",
+      drafts: ["Hi Dana, thank you for letting us know, and I'm sorry the back seat wasn't up to the standard you paid for. That's not what we want anyone driving away with. Could you give us a call or stop by the shop? We'd like to hear more and make this right.",
+               "Hi Dana, I'm sorry your interior wasn't finished the way it should have been. Pet hair is one of the things we're supposed to catch, and we clearly missed it. Please reach out to us directly so we can talk it through."] },
+    { id: 'r2', who: 'Marcus T.', stars: 5, days: 2, text: "Ceramic coating looks unreal. Truck hasn't looked this good since I bought it. Booking again in the spring.",
+      drafts: ["Thanks so much, Marcus! Glad the coating turned out the way you hoped. Enjoy that shine, and we'll see you in the spring.",
+               "Marcus, this made our week. Thanks for trusting us with the truck, and see you in the spring!"] },
+    { id: 'r3', who: 'Priya S.', stars: 3, days: 4, text: "Car came out clean, but I waited almost an hour past my pickup time and nobody called to let me know.",
+      drafts: ["Hi Priya, thanks for the honest review. I'm glad the car came out clean, and I'm sorry about the wait without a heads-up. You should have heard from us. If you're open to it, please get in touch with us directly so we can hear more.",
+               "Hi Priya, thank you for the feedback. A long wait with no call isn't the experience we want for anyone. Please reach out to the shop directly; we'd like to understand what happened."] },
+    { id: 'r4', who: 'Jordan L.', stars: 4, days: 6, text: "Great job on the headlights and the paint correction. Only knock is the online booking is a bit clunky.",
+      drafts: ["Thanks, Jordan! Glad you're happy with the headlights and paint correction. Appreciate the note on online booking too; we'll pass that along.",
+               "Jordan, thanks for the kind words and the honest feedback on booking. Great to hear the paint correction came out well!"] },
+    { id: 'r5', who: 'Elena R.', stars: 5, days: 9, text: "Friendly staff, fair price, and they explained exactly what each service included. Highly recommend.",
+      posted: "Thank you, Elena! We really appreciate you taking the time to write this. See you next time." },
+    { id: 'r6', who: 'Chris B.', stars: 2, days: 12, text: "Wax job was streaky on the hood. Had to point it out at pickup.",
+      drafts: ["Hi Chris, thanks for pointing this out, and I'm sorry the hood wasn't right at pickup. Please contact us directly so we can talk about it.",
+               "Hi Chris, I'm sorry the wax left streaks on the hood. That should have been caught before you arrived. Please reach out to the shop so we can follow up."] },
+    { id: 'r7', who: 'Sam W.', stars: 5, days: 15, text: "Quick, thorough, and the car smells amazing.",
+      posted: "Thanks, Sam! Glad you're enjoying the fresh car smell." },
+    { id: 'r8', who: 'Aisha M.', stars: 4, days: 20, text: "Really happy with the result. Would love Saturday hours.",
+      posted: "Thanks, Aisha! Glad you're happy with it, and thanks for the suggestion about Saturday hours." },
+  ];
+
+  const KEY = 'tidyreply-demo-v1';
+  const store = {
+    get() { try { return JSON.parse(localStorage.getItem(KEY)) || null; } catch { return null; } },
+    set(v) { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch {} },
+    clear() { try { localStorage.removeItem(KEY); } catch {} },
+  };
+  const fresh = () => ({ theme: 'light', selected: 'r1', filter: 'all', reviews: Object.fromEntries(REVIEWS.map(r => [r.id, { draft: '', version: -1, posted: r.posted || '' }])) });
+  let state = store.get() || fresh();
+  let confirming = false;
+  let typing = null;
+  const save = () => store.set(state);
+  const $ = s => document.querySelector(s);
+  const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const status = id => state.reviews[id].posted ? 'posted' : state.reviews[id].draft.trim() ? 'draft' : 'need';
+  const LABEL = { need: 'Needs reply', draft: 'Draft saved', posted: 'Posted' };
+  const starStr = n => '★'.repeat(n) + `<span class="e">${'★'.repeat(5 - n)}</span>`;
+  const ago = d => d === 1 ? 'yesterday' : `${d} days ago`;
+
+  function setTheme(t) {
+    state.theme = t; document.documentElement.dataset.theme = t;
+    document.querySelectorAll('[data-theme-set]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.themeSet === t)));
+    save();
+  }
+
+  function renderStats() {
+    const avg = REVIEWS.reduce((a, r) => a + r.stars, 0) / REVIEWS.length;
+    $('#avg').textContent = avg.toFixed(1);
+    $('#avg-stars').innerHTML = starStr(Math.round(avg));
+    $('#avg-stars').setAttribute('aria-label', `${avg.toFixed(1)} out of 5`);
+    const waiting = REVIEWS.filter(r => status(r.id) !== 'posted').length;
+    $('#waiting').textContent = waiting; $('#badge').textContent = waiting; $('#badge').hidden = waiting === 0;
+    $('#replied').textContent = REVIEWS.filter(r => status(r.id) === 'posted').length;
+  }
+
+  function renderList() {
+    const items = REVIEWS.filter(r => state.filter === 'all' || status(r.id) === state.filter);
+    $('#list').innerHTML = items.length ? items.map(r => {
+      const s = status(r.id);
+      return `<li><button type="button" class="rv" data-id="${r.id}" aria-current="${r.id === state.selected}">
+        <span class="rv-top"><span class="who">${esc(r.who)}</span><span class="stars" aria-label="${r.stars} stars">${starStr(r.stars)}</span><span class="when">${ago(r.days)}</span></span>
+        <p>${esc(r.text)}</p><span><span class="chip ${s}">${LABEL[s]}</span></span></button></li>`;
+    }).join('') : '<li class="muted">Nothing here right now.</li>';
+  }
+
+  function renderPanel() {
+    const r = REVIEWS.find(x => x.id === state.selected);
+    const st = state.reviews[r.id];
+    const s = status(r.id);
+    let body = `<h2>${esc(r.who)} <span class="stars" aria-label="${r.stars} stars">${starStr(r.stars)}</span></h2>
+      <blockquote class="quote">${esc(r.text)}</blockquote>`;
+    if (s === 'posted') {
+      body += `<span><span class="chip posted">Posted</span></span><div class="posted-reply">${esc(st.posted)}</div>
+        <p class="muted">In the real app you can edit or delete a posted reply; both go through the same approve-first flow.</p>`;
+    } else {
+      body += `<label class="f" for="draft">Your reply</label>
+        <textarea id="draft" placeholder="Write a reply, or press Suggest a reply.">${esc(st.draft)}</textarea>
+        <p class="ai-note" id="ai-note">${st.version >= 0 ? '<span><b>Demo draft ' + (st.version + 1) + ' of ' + r.drafts.length + '.</b> Pre-written for this demo. In the real app, this is generated by AI from the review and the business’s rules, and you edit it before it goes anywhere.</span>' : '<span>Drafts are a starting point. Nothing posts until you approve it.</span>'}</p>
+        <div class="row">
+          <button type="button" class="btn" id="suggest">${st.version >= 0 ? 'Regenerate' : 'Suggest a reply'}</button>
+          <button type="button" class="btn" id="save">Save draft</button>
+          <button type="button" class="btn primary" id="approve">Approve &amp; post</button>
+        </div>`;
+      if (confirming) {
+        body += `<div class="confirm" role="group" aria-label="Confirm reply">
+          <strong>Post this reply to Google?</strong><div class="posted-reply">${esc(st.draft)}</div>
+          <div class="row"><button type="button" class="btn primary" id="confirm-post">Post reply</button><button type="button" class="btn" id="cancel">Cancel</button></div>
+          <span class="muted">Demo: this only updates the page. Nothing is sent to Google.</span></div>`;
+      }
+    }
+    $('#panel').innerHTML = body;
+    const ta = $('#draft');
+    if (!ta) return;
+    ta.addEventListener('input', () => { st.draft = ta.value; confirming = false; $('#approve').disabled = !ta.value.trim(); save(); renderList(); renderStats(); const c = document.querySelector('.confirm'); if (c) c.remove(); });
+    $('#approve').disabled = !st.draft.trim();
+    $('#suggest').addEventListener('click', () => suggest(r));
+    $('#save').addEventListener('click', () => { save(); renderList(); flash('#save', 'Saved'); });
+    $('#approve').addEventListener('click', () => { confirming = true; renderPanel(); $('#confirm-post').focus(); });
+    const cp = $('#confirm-post');
+    if (cp) {
+      cp.addEventListener('click', () => { st.posted = st.draft.trim(); st.draft = ''; confirming = false; save(); renderAll(); });
+      $('#cancel').addEventListener('click', () => { confirming = false; renderPanel(); $('#approve').focus(); });
+    }
+  }
+
+  function flash(sel, text) { const b = $(sel); const old = b.textContent; b.textContent = text; setTimeout(() => { if (b.isConnected) b.textContent = old; }, 1200); }
+
+  function suggest(r) {
+    const st = state.reviews[r.id];
+    st.version = (st.version + 1) % r.drafts.length;
+    const full = r.drafts[st.version];
+    confirming = false;
+    renderPanel();
+    const ta = $('#draft');
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    clearInterval(typing);
+    if (reduce) { ta.value = full; st.draft = full; save(); renderAll(); return; }
+    ['#suggest', '#save', '#approve'].forEach(s => $(s).disabled = true);
+    let i = 0; ta.value = '';
+    typing = setInterval(() => {
+      i = Math.min(full.length, i + 4); ta.value = full.slice(0, i);
+      if (i >= full.length) { clearInterval(typing); st.draft = full; save(); renderAll(); $('#draft').focus(); }
+    }, 16);
+  }
+
+  function renderAll() { renderStats(); renderList(); renderPanel(); }
+
+  $('#list').addEventListener('click', e => {
+    const b = e.target.closest('.rv'); if (!b) return;
+    clearInterval(typing); confirming = false; state.selected = b.dataset.id; save(); renderAll();
+    if (window.innerWidth < 900) $('#panel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+  document.querySelectorAll('[data-filter]').forEach(b => b.addEventListener('click', () => {
+    state.filter = b.dataset.filter; save();
+    document.querySelectorAll('[data-filter]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    renderList();
+  }));
+  document.querySelectorAll('[data-theme-set]').forEach(b => b.addEventListener('click', () => setTheme(b.dataset.themeSet)));
+  document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('[data-view]').forEach(x => x === b ? x.setAttribute('aria-current', 'page') : x.removeAttribute('aria-current'));
+    $('#view-reviews').hidden = b.dataset.view !== 'reviews';
+    $('#view-rules').hidden = b.dataset.view !== 'rules';
+  }));
+  $('#reset').addEventListener('click', () => { clearInterval(typing); store.clear(); state = fresh(); confirming = false; setTheme('light'); document.querySelectorAll('[data-filter]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.filter === 'all'))); renderAll(); });
+
+  setTheme(state.theme || 'light');
+  document.querySelectorAll('[data-filter]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.filter === state.filter)));
+  renderAll();
+})();
+</script>
+</body>
+</html>
