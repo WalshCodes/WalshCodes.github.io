@@ -7,13 +7,15 @@ role: Team of 4 — I built most of the UI and interaction layer
 stack: [JavaScript, HTML, CSS, JSON]
 when: November 2026 · NASA Space Apps Challenge, TRU Kamloops
 links:
+  - label: Play it
+    href: /nasaProject/
   - label: See my commits
     href: https://github.com/Spillw4y/nasaProject/commits/main/
   - label: Code
     href: https://github.com/Spillw4y/nasaProject
 ---
 <!-- DRAFT: written by Claude from the repo's commit history. Rewrite it in your own words before publishing. -->
-<!-- TODO: once GitHub Pages is on for the repo, add a "Play it" link first in `links`. -->
+<!-- "Play it" runs from Luke's fork (WalshCodes/nasaProject); the original repo is Spillw4y/nasaProject. -->
 
 ## The idea
 
